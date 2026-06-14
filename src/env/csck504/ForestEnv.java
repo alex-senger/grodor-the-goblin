@@ -460,6 +460,13 @@ public class ForestEnv extends Environment {
             defaultFont = new Font("Arial", Font.BOLD, 12); // change default font
             setVisible(true);
             repaint();
+
+            // DEMO-ONLY (macOS rendering workaround): Jason's GridWorldView paints
+            // moves incrementally via Canvas.getGraphics(), which is not flushed on
+            // macOS, so the grid appears frozen until the window is resized. This
+            // timer forces a full EDT repaint a few times a second. It only refreshes
+            // the screen - it does NOT change any percept, action or agent behaviour.
+            new javax.swing.Timer(100, e -> repaint()).start();
         }
 
         /** draw application objects */

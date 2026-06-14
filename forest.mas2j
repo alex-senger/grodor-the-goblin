@@ -2,7 +2,7 @@ MAS forest {
 
     environment: csck504.ForestEnv(0)
 
-    agents: hero_SAMPLE_SOLUTION; goblin;
+    agents: hero; goblin;
 
     aslSourcePath: "src/agt";
 }
