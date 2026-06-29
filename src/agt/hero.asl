@@ -1,5 +1,5 @@
-//STUDENT NAME: Alex Senger
-//STUDENT ID: xxx
+// STUDENT NAME: Alex Senger
+// STUDENT ID: xxx
 
 /* =============================================================================
  * Hero agent - "Escape The Forest"
@@ -66,9 +66,9 @@ hits_tele(HX,HY,PX,PY,TX,TY) :- step(HX,PX,TX) & step(HY,PY,TY).
  *     Walk to the Goblin (reusing the at/1 rule via the !at plan) and drop them. */
 +!search(_) : have_all
    <- .print("I have the gem, the coin AND the vase - time to find the Goblin!");
-      !at(goblin);                      // move, one step at a time, onto the Goblin
+      !at(goblin);                           // move, one step at a time, onto the Goblin
       .print("I'm standing right on the Goblin now.");
-      drop(gem); drop(coin); drop(vase);// the Goblin perceives these and stashes them
+      drop(gem); drop(coin); drop(vase);     // the Goblin perceives these and stashes them
       .print("There you go, Goblin - now hand back my belongings!").
 
 /* (2) GIVE UP (principled) - every one of the 64 squares has been inspected and
@@ -104,14 +104,12 @@ hits_tele(HX,HY,PX,PY,TX,TY) :- step(HX,PX,TX) & step(HY,PY,TY).
  *     location is known, a rational agent should not keep walking into the trap.
  *     If the very next scan square is the known teleporter and it sits in the
  *     middle of a row, step one square OFF the row and back ON (a detour around
- *     it) rather than onto it, then resume the scan just past it. This replaces
- *     the random re-teleporting with a single discovery teleport followed by a
- *     clean, deterministic sweep. (Edge-of-grid teleporters fall through to plan 8.) */
+ *     it) rather than onto it, then resume the scan just past it. */
 +!search(S) : pos(hero,HX,HY) & teleporter(TX,TY) & TY == HY & TX == HX + 1 & TX > 0 & TX < 7
    <- .print("I remember a teleporter at ",TX,",",TY," - walking around it.");
       if (TY > 0) { IY = TY - 1; } else { IY = TY + 1; }; // a row neighbouring the teleporter
-      move_towards(TX, IY);              // step diagonally off the teleporter's row
-      move_towards(TX + 1, TY);          // step back onto the row, just past the teleporter
+      move_towards(TX, IY);               // step diagonally off the teleporter's row
+      move_towards(TX + 1, TY);           // step back onto the row, just past the teleporter
       +visited(TX,IY); +visited(TX,TY); +visited(TX + 1,TY); // account for the squares involved
       !search(S + 1).
 
@@ -120,10 +118,10 @@ hits_tele(HX,HY,PX,PY,TX,TY) :- step(HX,PX,TX) & step(HY,PY,TY).
 +!search(S) : pos(hero,X,Y)
    <- // Index (0..63) of the square the scan SHOULD move to next.
       EI = ((X + (Y * 8) + 1) mod 64);
-      next(slot);                       // systematic left-to-right, top-to-bottom step
-      ?pos(hero,NX,NY);                 // where we actually ended up after the step
-      +visited(NX,NY);                  // record this square as inspected
-      AI = (NX + (NY * 8));             // index we actually arrived at
+      next(slot);                         // systematic left-to-right, top-to-bottom step
+      ?pos(hero,NX,NY);                   // where we actually ended up after the step
+      +visited(NX,NY);                    // record this square as inspected
+      AI = (NX + (NY * 8));               // index we actually arrived at
       // If we did not land on the expected square we must have stepped on a
       // teleporter. Record the teleporter square (the one we aimed for) as
       // inspected too, otherwise it would never be perceived and full-grid
@@ -131,10 +129,10 @@ hits_tele(HX,HY,PX,PY,TX,TY) :- step(HX,PX,TX) & step(HY,PY,TY).
       if (AI \== EI) {
          TX = (EI mod 8); TY = (EI div 8);
          +visited(TX,TY);
-         -+teleporter(TX,TY);           // remember where the teleporter is, for safe delivery
+         -+teleporter(TX,TY);             // remember where the teleporter is, for safe delivery
          .print("A teleporter whisked me from square ",EI," to ",NX,",",NY,"!")
       };
-      !search(S + 1).                   // one more step taken, keep searching
+      !search(S + 1).                     // one more step taken, keep searching
 
 
 /* =============================================================================
